@@ -1,6 +1,7 @@
 package com.dmzrevamp.mixin.client;
 
 import com.dmzrevamp.client.ClientStrikeCreatorMode;
+import com.dmzrevamp.config.DmzRevampConfig;
 import com.dmzrevamp.racial.CustomRacialSkill;
 import com.dmzrevamp.racial.CustomRacialSkillRegistry;
 import com.dmzrevamp.revamp.classes.skills.ClassSkillHelper;
@@ -305,7 +306,9 @@ public abstract class SkillsMenuScreenMixin {
         int y = panelY + DMZ_REVAMP_DETAIL_TOP_OFFSET;
         int upgradeXpCost = strike.getUpgradeXpCost("damage");
         int cooldownTicks = strike.getActualCooldown();
-        int damage = (int) (statsData.getMeleeDamage() * strike.getActualDamageMultiplier());
+        int damage = (int) (statsData.getMeleeDamage()
+                * DmzRevampConfig.GLOBAL_STRIKE_DAMAGE_MULTIPLIER.get()
+                * strike.getActualDamageMultiplier());
 
         dmzrevamp$drawCenteredSmooth(graphics, dmzrevamp$smooth(Component.translatable(strike.getName()).withStyle(net.minecraft.ChatFormatting.BOLD)), center, y, DMZ_REVAMP_DETAIL_COLOR_TITLE);
         y += 12;
@@ -341,7 +344,7 @@ public abstract class SkillsMenuScreenMixin {
     private double dmzrevamp$displayCustomStrikeDamageFromMelee(StatsData data) {
         TechniqueData technique = dmzrevamp$selectedTechnique();
         if (technique instanceof StrikeAttackData) {
-            return data.getMeleeDamage();
+            return data.getMeleeDamage() * DmzRevampConfig.GLOBAL_STRIKE_DAMAGE_MULTIPLIER.get();
         }
         return data.getStrikeDamage();
     }

@@ -29,6 +29,10 @@ public final class DmzRevampConfig {
             .comment("When true, Lock On can target Android Upgraded players. When false, Dragon Mine Z's original Android targeting restriction is preserved.")
             .define("allowLockOnAndroid", true);
 
+    public static final ForgeConfigSpec.DoubleValue GLOBAL_STRIKE_DAMAGE_MULTIPLIER = BUILDER
+            .comment("Global multiplier applied to all Dragon Mine Z Strike Attack damage after replacing its Strike Damage base with Overhaul Melee Damage.")
+            .defineInRange("GlobalStrikeDamageMultiplier", 1.75D, 0D, 1000D);
+
     public static final ForgeConfigSpec.DoubleValue SPEED_REFERENCE_VALUE = BUILDER
             .comment("Speed value that grants the configured reference movement bonus.")
             .defineInRange("revamp.speed.speedReferenceValue", 10000D, 1D, 1_000_000_000D);
@@ -133,6 +137,14 @@ public final class DmzRevampConfig {
     public static final ForgeConfigSpec.IntValue DYNAMIC_GROWTH_NOTIFICATION_SUPPRESSION_START = BUILDER
             .comment("Current stat value where Dynamic Growth messages start using milestone intervals. 1000 means messages show every 10 points from 1000 to 9999, then every 100 points from 10000 to 99999, and so on.")
             .defineInRange("dynamicGrowth.notificationSuppressionStart", 1000, 1, 1_000_000_000);
+
+    public static final ForgeConfigSpec.BooleanValue DYNAMIC_GROWTH_ANTI_AFK_ENABLED = BUILDER
+            .comment("When true, Dynamic Growth is blocked after the configured period without player input, except during training minigames.")
+            .define("dynamicGrowth.antiAfkEnabled", true);
+
+    public static final ForgeConfigSpec.IntValue DYNAMIC_GROWTH_ANTI_AFK_TIMEOUT_SECONDS = BUILDER
+            .comment("Seconds without player input before Dynamic Growth is blocked. Training minigames are exempt.")
+            .defineInRange("dynamicGrowth.antiAfkTimeoutSeconds", 60, 1, 86400);
 
     public static final ForgeConfigSpec.DoubleValue CUSTOM_DYNAMIC_GROWTH_FIXED_XP_PER_UNIT = BUILDER
             .comment("Fixed Dynamic XP granted per unit by Overhaul custom actions. This is added to the stat-based XP fraction.")

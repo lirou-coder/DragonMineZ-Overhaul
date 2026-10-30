@@ -1,6 +1,7 @@
 package com.dmzrevamp.mixin;
 
 import com.dmzrevamp.revamp.strike.StrikeAttackComputationContext;
+import com.dmzrevamp.config.DmzRevampConfig;
 import com.dragonminez.common.stats.StatsData;
 import com.dragonminez.server.events.players.combat.StrikeAttackHandler;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -17,19 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(StrikeAttackHandler.class)
 public abstract class StrikeAttackDamageUsesMeleeMixin {
     /**
-     * DMZ 2.2 computes strike damage in several handler methods and synthetic
-     * lambdas. Those paths do not all run inside the old construction context,
-     * so replace the stat at the actual StrikeAttackHandler call sites.
+     * Every native and custom Strike Attack damage calculation in this class
+     * reads Strike Damage. Redirect all such reads so no attack variant is
+     * missed, and apply the configurable global multiplier to the Melee base.
      */
     @Redirect(
-            method = {
-                    "lambda$startStrike$*",
-                    "startTargetlessStrike",
-                    "startSlam",
-                    "startDimensionalPunch",
-                    "startDimensionalSlash",
-                    "lambda$clashStrikeDamage$*"
-            },
+            method = "*",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/dragonminez/common/stats/StatsData;getStrikeDamage()D"
@@ -37,7 +31,9 @@ public abstract class StrikeAttackDamageUsesMeleeMixin {
             remap = false
     )
     private static double dmzrevamp$useMeleeDamageForStrikeAttacks(StatsData stats) {
-        return stats.getMeleeDamage();
+        double multiplier = DmzRevampConfig.GLOBAL_STRIKE_DAMAGE_MULTIPLIER.get();
+        if (!Double.isFinite(multiplier)) multiplier = 1.5D;
+        return stats.getMeleeDamage() * Math.max(0D, multiplier);
     }
 
     @Inject(

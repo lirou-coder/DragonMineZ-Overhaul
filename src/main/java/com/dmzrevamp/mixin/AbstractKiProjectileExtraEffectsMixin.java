@@ -3,6 +3,7 @@ package com.dmzrevamp.mixin;
 import com.dmzrevamp.revamp.ki.KiAttackExtraEffectApplier;
 import com.dmzrevamp.revamp.ki.KiAttackMobSpeedDebuffs;
 import com.dmzrevamp.revamp.ki.RevampKiAttackData;
+import com.dmzrevamp.revamp.combat.MobDefenseTechniqueEffects;
 import com.dragonminez.common.combat.logic.player.TargetHelper;
 import com.dragonminez.common.init.entities.ki.AbstractKiProjectile;
 import com.dragonminez.common.init.entities.ki.KiAreaEntity;
@@ -229,6 +230,13 @@ public abstract class AbstractKiProjectileExtraEffectsMixin {
         }
         int durationTicks = Math.max(1, (int) Math.round(durationSeconds * 20.0D * durationMultiplier));
         String statName = stat.name();
+
+        if (stat == KiAttackData.AffectedStat.DEF) {
+            boolean applied = buff
+                    ? MobDefenseTechniqueEffects.canApplyFriendlyBuff(projectile.getOwner() instanceof Player player ? player : null, target)
+                    : MobDefenseTechniqueEffects.canApplyDebuff(projectile.getOwner() instanceof Player player ? player : null, target);
+            if (applied && MobDefenseTechniqueEffects.apply(target, modifier, durationTicks)) return true;
+        }
 
         StatsData targetData = StatsProvider.get(StatsCapability.INSTANCE, target).resolve().orElse(null);
         if (targetData != null) {

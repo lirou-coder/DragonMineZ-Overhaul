@@ -48,5 +48,6 @@ public final class DmzRevampNetwork {
         CHANNEL.registerMessage(packetId++, LegacyComboAttackC2SPacket.class, LegacyComboAttackC2SPacket::encode, LegacyComboAttackC2SPacket::decode, LegacyComboAttackC2SPacket::handle);
         CHANNEL.registerMessage(packetId++, SetOverhaulSpeedLimitC2SPacket.class, SetOverhaulSpeedLimitC2SPacket::encode, SetOverhaulSpeedLimitC2SPacket::decode, SetOverhaulSpeedLimitC2SPacket::handle);
         CHANNEL.registerMessage(packetId++, SyncOverhaulSpeedLimitS2CPacket.class, SyncOverhaulSpeedLimitS2CPacket::encode, SyncOverhaulSpeedLimitS2CPacket::decode, SyncOverhaulSpeedLimitS2CPacket::handle);
+        CHANNEL.registerMessage(packetId++, DynamicGrowthInputC2SPacket.class, DynamicGrowthInputC2SPacket::encode, DynamicGrowthInputC2SPacket::decode, DynamicGrowthInputC2SPacket::handle);
     }
 }

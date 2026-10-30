@@ -3,6 +3,8 @@ package com.dmzrevamp.revamp.battlepower;
 import com.dmzrevamp.config.KiSenseBlacklistConfig;
 import com.dragonminez.common.stats.StatsCapability;
 import com.dragonminez.common.stats.StatsProvider;
+import com.dragonminez.common.network.NetworkHandler;
+import com.dragonminez.common.network.S2C.StatsSyncS2C;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +18,9 @@ public final class BattlePowerReloadService {
                 StatsProvider.get(StatsCapability.INSTANCE, player).ifPresent(data -> {
                     if (data instanceof BattlePowerCacheControl cache) cache.dmzrevamp$recalculateBattlePower();
                     else data.getBattlePowerExact();
+                    // Push the freshly recalculated player data immediately; otherwise
+                    // client-side Ki Sense can keep rendering its pre-reload snapshot.
+                    NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
                 }));
 
         for (var level : server.getAllLevels()) {

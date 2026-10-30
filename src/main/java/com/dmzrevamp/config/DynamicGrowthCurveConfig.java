@@ -14,7 +14,7 @@ public final class DynamicGrowthCurveConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_DIR = FMLPaths.CONFIGDIR.get().resolve("dmzrevamp");
     private static final Path CONFIG_PATH = CONFIG_DIR.resolve("DynamicGrowthCurve.json");
-    private static final int CURRENT_CONFIG_VERSION = 2;
+    private static final int CURRENT_CONFIG_VERSION = 3;
     private static final double DEFAULT_BASE_XP = 70D;
     private static final double DEFAULT_CURRENT_STAT_MULTIPLIER = 2D;
     private static final double DEFAULT_STAT_EXPONENT = 1.35D;

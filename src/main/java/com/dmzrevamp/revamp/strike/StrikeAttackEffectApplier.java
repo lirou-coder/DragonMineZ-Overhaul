@@ -1,5 +1,6 @@
 package com.dmzrevamp.revamp.strike;
 
+import com.dmzrevamp.revamp.combat.MobDefenseTechniqueEffects;
 import com.dmzrevamp.revamp.ki.KiAttackExtraEffect;
 import com.dmzrevamp.revamp.ki.KiAttackExtraEffectRules;
 import com.dragonminez.common.network.NetworkHandler;
@@ -27,16 +28,24 @@ public final class StrikeAttackEffectApplier {
         if (!(data instanceof RevampStrikeAttackData revamp)) {
             return;
         }
-        applySecondary(revamp.dmzrevamp$getSecondaryEffectType(), revamp.dmzrevamp$getSecondaryAffectedStat(), revamp.dmzrevamp$getSecondaryIntensity(), revamp.dmzrevamp$getSecondaryDuration(), target);
-        applySecondary(revamp.dmzrevamp$getThirdEffectType(), revamp.dmzrevamp$getThirdAffectedStat(), revamp.dmzrevamp$getThirdIntensity(), revamp.dmzrevamp$getThirdDuration(), target);
-        applySecondary(revamp.dmzrevamp$getFourthEffectType(), revamp.dmzrevamp$getFourthAffectedStat(), revamp.dmzrevamp$getFourthIntensity(), revamp.dmzrevamp$getFourthDuration(), target);
+        applySecondary(revamp.dmzrevamp$getSecondaryEffectType(), revamp.dmzrevamp$getSecondaryAffectedStat(), revamp.dmzrevamp$getSecondaryIntensity(), revamp.dmzrevamp$getSecondaryDuration(), attacker, target);
+        applySecondary(revamp.dmzrevamp$getThirdEffectType(), revamp.dmzrevamp$getThirdAffectedStat(), revamp.dmzrevamp$getThirdIntensity(), revamp.dmzrevamp$getThirdDuration(), attacker, target);
+        applySecondary(revamp.dmzrevamp$getFourthEffectType(), revamp.dmzrevamp$getFourthAffectedStat(), revamp.dmzrevamp$getFourthIntensity(), revamp.dmzrevamp$getFourthDuration(), attacker, target);
         applyExtra(revamp.dmzrevamp$getExtraEffectOne(), target);
         applyExtra(revamp.dmzrevamp$getExtraEffectTwo(), target);
     }
 
-    private static void applySecondary(KiAttackData.SecondaryEffectType type, KiAttackData.AffectedStat stat, float intensity, int durationSeconds, LivingEntity target) {
+    private static void applySecondary(KiAttackData.SecondaryEffectType type, KiAttackData.AffectedStat stat, float intensity, int durationSeconds, LivingEntity attacker, LivingEntity target) {
         if (type == KiAttackData.SecondaryEffectType.NONE || stat == null || intensity <= 0.0F || durationSeconds <= 0) {
             return;
+        }
+        if (stat == KiAttackData.AffectedStat.DEF && !(target instanceof Player)
+                && attacker instanceof Player caster) {
+            double factor = intensity / 100D * (type == KiAttackData.SecondaryEffectType.BUFF ? 1D : -1D);
+            boolean allowed = type == KiAttackData.SecondaryEffectType.BUFF
+                    ? MobDefenseTechniqueEffects.canApplyFriendlyBuff(caster, target)
+                    : MobDefenseTechniqueEffects.canApplyDebuff(caster, target);
+            if (allowed && MobDefenseTechniqueEffects.apply(target, factor, Math.max(1, durationSeconds * 20))) return;
         }
         if (type != KiAttackData.SecondaryEffectType.DEBUFF) {
             return;

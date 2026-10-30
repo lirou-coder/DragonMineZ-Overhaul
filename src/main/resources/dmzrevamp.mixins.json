@@ -6,6 +6,8 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractKiProjectileExtraEffectsMixin",
+    "AbstractKiProjectileMobDefenseEffectMixin",
+    "EntityStatDebuffHandlerMobDefenseMixin",
     "AbstractKiProjectileAdaptiveDefenseMixin",
     "AbstractKiProjectileOverchargeDestructionMixin",
     "AbstractKiProjectileSupportBlockProtectionMixin",
@@ -87,6 +89,7 @@
     "MerusLaserItemRevampDamageMixin",
     "KiBlastC2SClassSkillMixin",
     "DynamicGrowthServiceSpdNotificationMixin",
+    "DynamicGrowthServiceAfkMixin",
     "DynamicGrowthServiceTpBoostMixin",
     "DynamicGrowthServiceStrSkpLinkMixin",
     "WorldBossConfigMixin",
