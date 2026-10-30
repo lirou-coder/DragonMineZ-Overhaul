@@ -108,7 +108,7 @@ public final class LevelingRevampConfig {
                 value = "statPercentageConvertOnPrestige",
                 alternate = {"statPercentageLossOnPrestige"}
         )
-        public double statPercentageConvertOnPrestige = 0.1D;
+        public double statPercentageConvertOnPrestige = 0.05D;
         public boolean resetQuestsOnPrestige = true;
 
         private void sanitize() {

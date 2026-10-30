@@ -90,6 +90,7 @@
     "KiBlastC2SClassSkillMixin",
     "DynamicGrowthServiceSpdNotificationMixin",
     "DynamicGrowthServiceAfkMixin",
+    "DynamicGrowthServiceCapMixin",
     "DynamicGrowthServiceTpBoostMixin",
     "DynamicGrowthServiceStrSkpLinkMixin",
     "WorldBossConfigMixin",

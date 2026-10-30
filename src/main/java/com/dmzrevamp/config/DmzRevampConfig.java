@@ -146,6 +146,10 @@ public final class DmzRevampConfig {
             .comment("Seconds without player input before Dynamic Growth is blocked. Training minigames are exempt.")
             .defineInRange("dynamicGrowth.antiAfkTimeoutSeconds", 60, 1, 86400);
 
+    public static final ForgeConfigSpec.BooleanValue DISABLE_DYNAMIC_GROWTH_CAP = BUILDER
+            .comment("When true, removes Dragon Mine Z's per-award cap of 10 percent of the current stat's required Dynamic Growth XP.")
+            .define("dynamicGrowth.disableDynamicGrowthCap", true);
+
     public static final ForgeConfigSpec.DoubleValue CUSTOM_DYNAMIC_GROWTH_FIXED_XP_PER_UNIT = BUILDER
             .comment("Fixed Dynamic XP granted per unit by Overhaul custom actions. This is added to the stat-based XP fraction.")
             .defineInRange("dynamicGrowth.customActions.fixedXpPerUnit", 1.0D, 0D, 1_000_000D);
