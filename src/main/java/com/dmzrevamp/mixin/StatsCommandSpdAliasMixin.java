@@ -18,7 +18,7 @@ import java.util.Collection;
 
 @Mixin(StatsCommand.class)
 public abstract class StatsCommandSpdAliasMixin {
-    private static final ThreadLocal<Boolean> DMZREVAMP_PRESTIGE_SET_ALL_MAX =
+    private static final ThreadLocal<Boolean> DMZREVAMP_SET_ALL_MAX =
             ThreadLocal.withInitial(() -> false);
 
     @Redirect(
@@ -32,31 +32,31 @@ public abstract class StatsCommandSpdAliasMixin {
     }
 
     @Inject(method = "modifyStats", at = @At("HEAD"), remap = false)
-    private static void dmzrevamp$beginPrestigeSetAllMax(CommandSourceStack source, String stat,
+    private static void dmzrevamp$beginOverhaulSetAllMax(CommandSourceStack source, String stat,
                                                          String amount, Collection<ServerPlayer> targets,
                                                          String mode, CallbackInfoReturnable<Integer> cir) {
-        DMZREVAMP_PRESTIGE_SET_ALL_MAX.set(LevelingRevampConfig.prestigeEnabled()
+        DMZREVAMP_SET_ALL_MAX.set(LevelingRevampConfig.levelsEnabled()
                 && "ALL".equalsIgnoreCase(stat)
                 && "max".equalsIgnoreCase(amount)
                 && "set".equalsIgnoreCase(mode));
     }
 
     @Inject(method = "modifyStats", at = @At("RETURN"), remap = false)
-    private static void dmzrevamp$endPrestigeSetAllMax(CommandSourceStack source, String stat,
+    private static void dmzrevamp$endOverhaulSetAllMax(CommandSourceStack source, String stat,
                                                        String amount, Collection<ServerPlayer> targets,
                                                        String mode, CallbackInfoReturnable<Integer> cir) {
-        DMZREVAMP_PRESTIGE_SET_ALL_MAX.remove();
+        DMZREVAMP_SET_ALL_MAX.remove();
     }
 
     @Inject(method = "applyModification", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void dmzrevamp$setPrestigeMaximumPerAttribute(StatsData data, String stat,
+    private static void dmzrevamp$setOverhaulMaximumPerAttribute(StatsData data, String stat,
                                                                 int ignoredValue, String mode,
                                                                 CallbackInfo ci) {
-        if (!DMZREVAMP_PRESTIGE_SET_ALL_MAX.get()) return;
+        if (!DMZREVAMP_SET_ALL_MAX.get()) return;
 
         var levels = LevelingRevampConfig.get().levelsAndAttributes;
         int progressionMaximum = levels.maxAttribute < 0
-                ? PrestigeSystem.levelCap(data)
+                ? PrestigeSystem.configuredLevelMaximum()
                 : PrestigeSystem.effectiveMaximumAttribute(data);
         long target = (long) Math.max(0, progressionMaximum)
                 + DmzRevampHelper.getInitialStatValue(data, stat);

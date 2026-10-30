@@ -76,7 +76,7 @@ public final class DmzRevampHelper {
         int distributedPoints = Math.max(0, totalStats - baseStats);
         int level = (distributedPoints / getConfiguredStatPointsPerLevel()) + 1;
         return LevelingRevampConfig.levelsEnabled()
-                ? Math.min(com.dmzrevamp.revamp.prestige.PrestigeSystem.levelCap(data), Math.max(1, level))
+                ? Math.min(com.dmzrevamp.revamp.prestige.PrestigeSystem.configuredLevelMaximum(), Math.max(1, level))
                 : Math.max(1, level);
     }
 
@@ -217,9 +217,24 @@ public final class DmzRevampHelper {
 
     public static double getDmzDefenseStyleEffect(double stat, double statReference, double cap) {
         if (cap <= 0D || statReference <= 0D || !Double.isFinite(stat) || stat <= 0D) return 0D;
-        double kFactor = Math.max(12D,
-                statReference * ConfigManager.getCombatConfig().getDefenseReductionScale());
-        return clamp(stat / (kFactor + stat), 0D, cap);
+        var combat = ConfigManager.getCombatConfig();
+        double softcapReduction = Math.min(combat.getDefenseSoftcapReduction(), cap);
+        if (softcapReduction <= 0D) return 0D;
+
+        // DMZ 2.2.1 replaced defenseReductionScale with a softcap/hardcap curve.
+        // Use the configured stat reference as the expected-max defense for this
+        // mob extension, matching the reference basis used by the Overhaul curve.
+        double softcap = Math.max(12D, statReference * combat.getDefenseSoftcapStatFraction());
+        double hardcap = Math.max(softcap * 1.01D,
+                statReference * combat.getDefenseHardcapStatFraction());
+        double kFactor = softcap * (1D - softcapReduction) / softcapReduction;
+
+        if (stat <= softcap) return clamp(stat / (kFactor + stat), 0D, cap);
+        if (stat >= hardcap) return cap;
+
+        double progress = (stat - softcap) / (hardcap - softcap);
+        return clamp(softcapReduction + (cap - softcapReduction)
+                * (1D - (1D - progress) * (1D - progress)), 0D, cap);
     }
 
     public static double getDefenseCurveReference(StatsData data) {

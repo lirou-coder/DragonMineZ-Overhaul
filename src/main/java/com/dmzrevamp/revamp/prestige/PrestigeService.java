@@ -7,6 +7,7 @@ import com.dmzrevamp.racial.CustomRacialCooldownEvents;
 import com.dmzrevamp.racial.impl.MajinRevampRacialSkill;
 import com.dmzrevamp.racial.impl.SaiyanRpgZenkaiEvents;
 import com.dmzrevamp.racial.impl.NamekianRevampRacialSkill;
+import com.dmzrevamp.revamp.DmzRevampHelper;
 import com.dragonminez.common.config.ConfigManager;
 import com.dragonminez.common.config.RaceCharacterConfig;
 import com.dragonminez.common.config.RaceStatsConfig;
@@ -42,13 +43,12 @@ public final class PrestigeService {
         if (!PrestigeSystem.canPrestigeAuthoritative(data)) return;
 
         LevelingRevampConfig.Prestige config = LevelingRevampConfig.get().Prestige;
-        int nextCount = PrestigeSystem.count(data) + 1;
+        int nextCount = PrestigeSystem.count(data) == Integer.MAX_VALUE
+                ? Integer.MAX_VALUE
+                : PrestigeSystem.count(data) + 1;
+        int convertedAttributePoints = convertedAttributePoints(data, config.statPercentageConvertOnPrestige);
         resetBonusesAndRacials(player, data, config.bonusesLostOnPrestige);
-        if (config.statRevertToInitialOnPrestige) {
-            resetStatsToRaceAndClass(data);
-        } else {
-            reduceCurrentStats(data, config.statPercentageLossOnPrestige);
-        }
+        resetStatsToRaceAndClass(data);
         if (!config.keepSkillsOnPrestige) {
             removeNonPassiveSkills(data, config.keepFormsOnPrestige);
             // Prestige preserves Ki/Strike techniques, so their independent XP
@@ -59,7 +59,7 @@ public final class PrestigeService {
             clearForms(player, data);
         }
         data.getResources().setTrainingPoints(0F);
-        data.getResources().setPendingAttributePoints(0);
+        data.getResources().setPendingAttributePoints(convertedAttributePoints);
         data.getResources().setPowerRelease(0);
         data.getResources().setRelease(0);
         data.getDynamicGrowth().clear();
@@ -148,16 +148,20 @@ public final class PrestigeService {
         stats.setEnergy(value(base.getEnergy()));
     }
 
-    private static void reduceCurrentStats(StatsData data, double configuredLoss) {
-        double loss = Double.isFinite(configuredLoss) ? Math.max(0D, Math.min(1D, configuredLoss)) : 0.95D;
-        double retained = 1D - loss;
+    private static int convertedAttributePoints(StatsData data, double configuredPercentage) {
+        double percentage = Double.isFinite(configuredPercentage)
+                ? Math.max(0D, Math.min(1D, configuredPercentage))
+                : 0.1D;
         Stats stats = data.getStats();
-        stats.setStrength(reduced(stats.getStrength(), retained));
-        stats.setStrikePower(reduced(stats.getStrikePower(), retained));
-        stats.setResistance(reduced(stats.getResistance(), retained));
-        stats.setVitality(reduced(stats.getVitality(), retained));
-        stats.setKiPower(reduced(stats.getKiPower(), retained));
-        stats.setEnergy(reduced(stats.getEnergy(), retained));
+        long currentTotal = (long) stats.getStrength()
+                + stats.getStrikePower()
+                + stats.getResistance()
+                + stats.getVitality()
+                + stats.getKiPower()
+                + stats.getEnergy();
+        long distributed = Math.max(0L, currentTotal - DmzRevampHelper.getInitialStatTotal(data));
+        double converted = Math.floor(distributed * percentage);
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0D, converted));
     }
 
     private static void removeNonPassiveSkills(StatsData data, boolean preserveForms) {
@@ -179,7 +183,4 @@ public final class PrestigeService {
         return value == null ? 0 : Math.max(0, value);
     }
 
-    private static int reduced(int value, double retained) {
-        return Math.max(0, (int) Math.floor(Math.max(0, value) * retained));
-    }
 }

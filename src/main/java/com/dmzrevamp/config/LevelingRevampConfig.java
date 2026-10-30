@@ -68,7 +68,7 @@ public final class LevelingRevampConfig {
             if (levelsAndAttributes == null) levelsAndAttributes = new LevelsAndAttributes();
             if (Prestige == null) Prestige = new Prestige();
             levelsAndAttributes.sanitize();
-            Prestige.sanitize(levelsAndAttributes.maxLevel);
+            Prestige.sanitize();
             return this;
         }
     }
@@ -96,10 +96,6 @@ public final class LevelingRevampConfig {
 
     public static final class Prestige {
         public boolean enabled = true;
-        public int initialLevelCap = 50_000;
-        public int maxPrestigeCount = 10;
-        public boolean prestigeHexStatChange = true;
-        public boolean usePrestigeMaxAttribute = true;
         public double scaleBonusPerPrestige = 0.1D;
         public double TPBonusPerPrestige = 1.0D;
         public double masteryBonusPerPrestige = 1.0D;
@@ -108,19 +104,20 @@ public final class LevelingRevampConfig {
         public boolean keepSkillsOnPrestige = true;
         public boolean keepFormsOnPrestige = false;
         public boolean bonusesLostOnPrestige = true;
-        public boolean statRevertToInitialOnPrestige = false;
-        public double statPercentageLossOnPrestige = 0.7D;
+        @com.google.gson.annotations.SerializedName(
+                value = "statPercentageConvertOnPrestige",
+                alternate = {"statPercentageLossOnPrestige"}
+        )
+        public double statPercentageConvertOnPrestige = 0.1D;
         public boolean resetQuestsOnPrestige = true;
 
-        private void sanitize(int maxLevel) {
-            initialLevelCap = Math.max(1, Math.min(maxLevel, initialLevelCap));
-            maxPrestigeCount = Math.max(1, maxPrestigeCount);
+        private void sanitize() {
             scaleBonusPerPrestige = nonNegativeFinite(scaleBonusPerPrestige, 0.1D);
             TPBonusPerPrestige = nonNegativeFinite(TPBonusPerPrestige, 0.1D);
             masteryBonusPerPrestige = nonNegativeFinite(masteryBonusPerPrestige, 0.1D);
             storyRewardBonusPerPrestige = nonNegativeFinite(storyRewardBonusPerPrestige, 0.1D);
             storyDifficultyIncreasePerPrestige = nonNegativeFinite(storyDifficultyIncreasePerPrestige, 0.1D);
-            statPercentageLossOnPrestige = finiteRange(statPercentageLossOnPrestige, 0.95D, 0D, 1D);
+            statPercentageConvertOnPrestige = finiteRange(statPercentageConvertOnPrestige, 0.1D, 0D, 1D);
         }
     }
 

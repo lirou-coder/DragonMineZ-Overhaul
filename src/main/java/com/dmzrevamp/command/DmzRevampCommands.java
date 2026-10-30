@@ -101,8 +101,7 @@ public final class DmzRevampCommands {
             case REMOVE -> (long) current - amount;
             case CLEAR -> 0L;
         };
-        int maximum = LevelingRevampConfig.get().Prestige.maxPrestigeCount;
-        int updated = (int) Math.max(0L, Math.min(maximum, requested));
+        int updated = (int) Math.max(0L, Math.min(Integer.MAX_VALUE, requested));
         PrestigeSystem.setCount(data, updated);
         NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
         source.sendSuccess(() -> Component.literal(

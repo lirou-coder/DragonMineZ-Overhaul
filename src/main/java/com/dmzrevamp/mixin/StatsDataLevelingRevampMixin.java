@@ -57,7 +57,7 @@ public abstract class StatsDataLevelingRevampMixin {
     @Inject(method = "getConfiguredMaxValue", at = @At("HEAD"), cancellable = true, remap = false)
     private void dmzrevamp$replaceDmzMaxValue(CallbackInfoReturnable<Integer> cir) {
         if (!LevelingRevampConfig.levelsEnabled()) return;
-        cir.setReturnValue(PrestigeSystem.levelCap((StatsData) (Object) this));
+        cir.setReturnValue(PrestigeSystem.configuredLevelMaximum());
     }
 
     @Inject(method = "getConfiguredMaxTotalStats", at = @At("HEAD"), cancellable = true, remap = false)

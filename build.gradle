@@ -119,7 +119,9 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 def dmzProjectDir = file('../dragonminez-2.2')
 def dmzCompiledClasses = file('../dragonminez-2.2/build/classes/java/main')
-def dmzRuntimeJar = file('../dragonminez-2.2/build/libs/dragonminez-2.2.jar')
+def dmzProperties = new Properties()
+file('../dragonminez-2.2/gradle.properties').withInputStream { dmzProperties.load(it) }
+def dmzRuntimeJar = file("../dragonminez-2.2/build/libs/dragonminez-${dmzProperties.getProperty('mod_version')}.jar")
 
 // Build the final adjacent DMZ 2.2 source checkout for both compile-time API
 // classes and the runtime jar used by the development client.
@@ -174,7 +176,9 @@ dependencies {
 
     // Compile against final DMZ 2.2 sources and run against its full (jarJar) artifact.
     compileOnly files(dmzCompiledClasses).builtBy(tasks.named('compileDmzApi'))
-    runtimeOnly fg.deobf('local:dragonminez:2.2')
+    // Use the version of the jar built by the adjacent checkout while retaining
+    // ForgeGradle's development remapping for the runtime classpath.
+    runtimeOnly fg.deobf("local:dragonminez:${dmzProperties.getProperty('mod_version')}")
 
     // Required runtime libraries, resolved from the same repositories as DMZ.
     compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.8.3')

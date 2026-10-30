@@ -41,11 +41,11 @@ public final class ExtraDifficultiesConfig {
 
     public static final class Config {
         public Values nightmare = new Values(4D, 2.5D, 1.5D, 1.5D);
-        public Values youMustDie = new Values(10D, 6.5D, 2.5D, 2.5D);
+        public Values youMustDie = new Values(8D, 5.0D, 3.0D, 3.0D);
 
         private Config sanitize() {
             nightmare = Values.sanitize(nightmare, new Values(4D, 2.5D, 1.5D, 1.5D));
-            youMustDie = Values.sanitize(youMustDie, new Values(10D, 6.5D, 2.5D, 2.5D));
+            youMustDie = Values.sanitize(youMustDie, new Values(8D, 5D, 3D, 3D));
             return this;
         }
     }

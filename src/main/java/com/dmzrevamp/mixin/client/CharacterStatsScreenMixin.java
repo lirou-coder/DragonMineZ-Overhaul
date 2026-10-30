@@ -234,9 +234,7 @@ public abstract class CharacterStatsScreenMixin extends BaseMenuScreen {
     )
     private float dmzrevamp$setLevelingHexagonReference(float minimum, float originalReference) {
         if (!LevelingRevampConfig.levelsEnabled()) return Math.max(minimum, originalReference);
-        return (float) Math.max(1D, statsData == null
-                ? PrestigeSystem.attributeFormulaMaximum()
-                : PrestigeSystem.hexStatReference(statsData));
+        return (float) Math.max(1D, PrestigeSystem.attributeFormulaMaximum());
     }
 
     @Inject(method = "renderStatisticsInfoHexagon", at = @At("HEAD"), remap = false, require = 1)
