@@ -14,8 +14,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(TickHandler.class)
 public abstract class ResourceRegenPrecisionMixin {
-    private static final float DMZ_INTEGER_ENERGY_LIMIT = (float) Integer.MAX_VALUE;
-
     @Redirect(
             method = "regenerateHealth",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;m_21153_(F)V", remap = false)
@@ -37,16 +35,7 @@ public abstract class ResourceRegenPrecisionMixin {
             boolean activeCharging, double foodRegenMod) {
         float current = resources.getCurrentEnergy();
         float maximum = effectiveMaximum(data.getMaxEnergy(), data);
-        float requested = requestedEnergy;
-
-        // DMZ stores the calculated energy as an int before this call. Once
-        // that conversion saturates at Integer.MAX_VALUE, keep advancing by
-        // representable float steps instead of leaving Ki permanently capped.
-        if (maximum > DMZ_INTEGER_ENERGY_LIMIT && requested >= DMZ_INTEGER_ENERGY_LIMIT
-                && current >= DMZ_INTEGER_ENERGY_LIMIT) {
-            requested = Math.nextUp(current);
-        }
-        resources.setCurrentEnergy(progressFloatResource(current, requested, maximum));
+        resources.setCurrentEnergy(progressFloatResource(current, requestedEnergy, maximum));
     }
 
     @Redirect(

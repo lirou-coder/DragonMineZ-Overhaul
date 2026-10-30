@@ -29,7 +29,6 @@ public final class NamekianRegenerationEvents {
 
     public static void start(ServerPlayer player) {
         ACTIVE.put(player.getUUID(), 0);
-        FlyingStrikeYLock.begin(player);
     }
 
     @SubscribeEvent
@@ -70,7 +69,6 @@ public final class NamekianRegenerationEvents {
 
     private static void finish(ServerPlayer player, com.dragonminez.common.stats.StatsData data) {
         ACTIVE.remove(player.getUUID());
-        FlyingStrikeYLock.finish(player);
         data.getStatus().setStrikeLocked(false);
         NetworkHandler.sendToTrackingEntityAndSelf(new TriggerAnimationS2C(
                 player.getUUID(), TriggerAnimationS2C.AnimationType.KI_ANIMATION_STOP, 0, player.getId(), ""), player);

@@ -39,7 +39,6 @@ public final class DmzRevampNetwork {
         CHANNEL.registerMessage(packetId++, PrestigeC2SPacket.class, PrestigeC2SPacket::encode, PrestigeC2SPacket::decode, PrestigeC2SPacket::handle);
         CHANNEL.registerMessage(packetId++, PrestigeFusionFlashS2CPacket.class, PrestigeFusionFlashS2CPacket::encode, PrestigeFusionFlashS2CPacket::decode, PrestigeFusionFlashS2CPacket::handle);
         CHANNEL.registerMessage(packetId++, CombatFlightDashImpulseS2CPacket.class, CombatFlightDashImpulseS2CPacket::encode, CombatFlightDashImpulseS2CPacket::decode, CombatFlightDashImpulseS2CPacket::handle);
-        CHANNEL.registerMessage(packetId++, StrikeYAnchorS2CPacket.class, StrikeYAnchorS2CPacket::encode, StrikeYAnchorS2CPacket::decode, StrikeYAnchorS2CPacket::handle);
         CHANNEL.registerMessage(packetId++, StrikeClashModeS2CPacket.class, StrikeClashModeS2CPacket::encode, StrikeClashModeS2CPacket::decode, StrikeClashModeS2CPacket::handle);
         CHANNEL.registerMessage(packetId++, KiClashMeterConfigS2CPacket.class, KiClashMeterConfigS2CPacket::encode, KiClashMeterConfigS2CPacket::decode, KiClashMeterConfigS2CPacket::handle);
         CHANNEL.registerMessage(packetId++, RequestSduClassEditorC2SPacket.class, RequestSduClassEditorC2SPacket::encode, RequestSduClassEditorC2SPacket::decode, RequestSduClassEditorC2SPacket::handle);

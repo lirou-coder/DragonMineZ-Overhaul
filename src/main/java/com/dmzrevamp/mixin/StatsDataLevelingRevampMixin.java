@@ -15,43 +15,37 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class StatsDataLevelingRevampMixin {
     @Redirect(
             method = "calculatePostMitigationDamage",
-            at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(DD)D", ordinal = 1),
+            at = @At(value = "INVOKE", target = "Lcom/dragonminez/common/stats/StatsData;getBaseDamageReduction(D)D"),
             remap = false,
             require = 0
     )
     private double dmzrevamp$applyCustomDefenseCurve(
-            double originalReduction,
-            double baseCap,
-            double incomingDamage,
-            boolean isGuardBroken,
-            double armorPenetration
+            StatsData data,
+            double baseDefense
     ) {
+        double baseCap = ConfigManager.getCombatConfig().getBaseDamageReductionCap();
         if (!com.dmzrevamp.config.DmzRevampConfig.CUSTOM_DEFENSE_AND_SPEED_EFFECTS_CURVE.get()) {
-            return Math.min(originalReduction, baseCap);
+            return data.getBaseDamageReduction(baseDefense);
         }
-        StatsData data = (StatsData) (Object) this;
         // getFlatDefense is the effective pre-form defense value. Form/stack DEF
         // multipliers affect flat mitigation separately, not this curve's stat input.
         double defense = data.getFlatDefense();
-        if (isGuardBroken) {
-            defense *= 1D - ConfigManager.getCombatConfig().getDefenseDecayOnGuardBreak();
+        double unadjustedBaseDefense = data.getDefense() * Math.max(1.0, data.getTotalMultiplier("DEF"));
+        if (unadjustedBaseDefense != 0D && Double.isFinite(unadjustedBaseDefense)) {
+            // The DMZ call site passes baseDefense after guard-break decay and
+            // armor penetration. Apply those same adjustments proportionally to
+            // the pre-form value used by the Overhaul curve.
+            defense *= baseDefense / unadjustedBaseDefense;
         }
-        if (defense > 0D) defense *= 1D - armorPenetration;
         return DmzRevampHelper.getConfiguredDefenseStyleEffect(
                 defense, DmzRevampHelper.getDefenseCurveReference(data), baseCap);
     }
 
-    @Redirect(method = "calculatePostMitigationDamage", at = @At(value = "INVOKE", target = "Lcom/dragonminez/common/stats/StatsData;getConfiguredMaxValue()I"), remap = false)
+    @Redirect(method = "getBaseDamageReduction", at = @At(value = "INVOKE", target = "Lcom/dragonminez/common/stats/StatsData;getConfiguredMaxValue()I"), remap = false)
     private int dmzrevamp$useAttributeMaximumForDefenseCurve(StatsData data) {
         if (!LevelingRevampConfig.levelsEnabled()) return data.getConfiguredMaxValue();
         var levels = LevelingRevampConfig.get().levelsAndAttributes;
         return levels.maxAttribute == -1 ? levels.maxLevel : levels.maxAttribute;
-    }
-
-    @Redirect(method = "calculatePostMitigationDamage", at = @At(value = "INVOKE", target = "Lcom/dragonminez/common/stats/StatsData;isMaxLevelValueInsteadOfStats()Z"), remap = false)
-    private boolean dmzrevamp$avoidLevelTotalConversionForExplicitAttributeMaximum(StatsData data) {
-        if (!LevelingRevampConfig.levelsEnabled()) return data.isMaxLevelValueInsteadOfStats();
-        return LevelingRevampConfig.get().levelsAndAttributes.maxAttribute == -1;
     }
 
     @Inject(method = "isMaxLevelValueInsteadOfStats", at = @At("HEAD"), cancellable = true, remap = false)

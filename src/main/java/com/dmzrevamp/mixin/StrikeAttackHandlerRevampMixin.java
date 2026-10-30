@@ -5,7 +5,6 @@ import com.dmzrevamp.revamp.strike.NamekianRegenerationEvents;
 import com.dmzrevamp.revamp.strike.StrikeAttackEffectApplier;
 import com.dmzrevamp.revamp.strike.StrikeAttackTemplates;
 import com.dmzrevamp.revamp.strike.CustomStrikeType;
-import com.dmzrevamp.revamp.strike.FlyingStrikeYLock;
 import com.dmzrevamp.revamp.strike.StrikeAttackDelayManager;
 import com.dmzrevamp.revamp.combat.AdaptiveDefenseDamageContext;
 import com.dmzrevamp.revamp.combat.CombatFlightDashRushManager;
@@ -276,9 +275,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
             return;
         }
         String techniqueId = activeData.dmzrevamp$getTechniqueId();
-        if ("kaioken_attack".equals(techniqueId) && activeData.dmzrevamp$getTicksElapsed() < 15) {
-            FlyingStrikeYLock.allowScriptedVerticalMotion(player);
-        }
         StatsData data = StatsProvider.get(StatsCapability.INSTANCE, player).resolve().orElse(null);
         if (data == null) {
             return;
@@ -309,16 +305,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
         ACTIVE.put(player.getUUID(), dmzrevamp$withTicksElapsed(active, tick));
     }
 
-    @Inject(method = "startStrike", at = @At("HEAD"), remap = false)
-    private static void dmzrevamp$startStrikeYLock(
-            ServerPlayer player,
-            LivingEntity target,
-            @Coerce Object pending,
-            CallbackInfo ci
-    ) {
-        FlyingStrikeYLock.begin(player);
-    }
-
     @Inject(method = "startStrikeCinematic", at = @At("HEAD"), cancellable = true, remap = false)
     private static void dmzrevamp$keepCustomStrikeCinematic(ServerPlayer player, LivingEntity target, String techniqueId, CallbackInfo ci) {
         if (player == null || techniqueId == null) {
@@ -342,16 +328,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
                 ci.cancel();
             }
         });
-    }
-
-    @Inject(method = "endStrike", at = @At("HEAD"), remap = false)
-    private static void dmzrevamp$finishStrikeYLock(
-            ServerPlayer player,
-            LivingEntity target,
-            @Coerce Object active,
-            CallbackInfo ci
-    ) {
-        FlyingStrikeYLock.finish(player);
     }
 
     @Unique
@@ -461,7 +437,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
                     double distance = player.distanceTo(target);
                     if (distance > 1.5D) {
                         Vec3 direction = target.position().subtract(player.position()).normalize();
-                        FlyingStrikeYLock.allowScriptedVerticalMotion(player);
                         player.setDeltaMovement(direction.scale(1.5D));
                         player.hurtMarked = true;
                     } else {
@@ -477,7 +452,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
                     dmzrevamp$freeze(player);
                 } else if (tick < 15) {
                     Vec3 direction = target.position().subtract(player.position()).normalize();
-                    FlyingStrikeYLock.allowScriptedVerticalMotion(player);
                     player.setDeltaMovement(direction.scale(2.5D));
                     player.hurtMarked = true;
                 } else if (tick == 15) {
@@ -681,7 +655,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
     @Unique
     private static void dmzrevamp$movePlayer(ServerPlayer player, double x, double y, double z) {
         player.teleportTo(x, y, z);
-        FlyingStrikeYLock.updateAnchorAfterStrikeTeleport(player);
         dmzrevamp$freeze(player);
     }
 
@@ -712,7 +685,6 @@ public abstract class StrikeAttackHandlerRevampMixin {
         String techniqueId = active instanceof StrikeAttackActiveAccessor accessor ? accessor.dmzrevamp$getTechniqueId() : "";
         ACTIVE.remove(player.getUUID());
         StrikeCinematics.stop(player);
-        FlyingStrikeYLock.finish(player);
         if (!player.getAbilities().instabuild) {
             if (!techniqueId.isEmpty()) {
                 TechniqueData unlocked = data.getTechniques().getUnlockedTechniques().get(techniqueId);

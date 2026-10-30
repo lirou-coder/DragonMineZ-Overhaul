@@ -1,7 +1,6 @@
 package com.dmzrevamp.mixin;
 
 import com.dmzrevamp.config.StrikeClashConfigured;
-import com.dmzrevamp.revamp.strike.FlyingStrikeYLock;
 import com.dmzrevamp.revamp.strike.StrikeClashManager;
 import com.dmzrevamp.mixin.DBSagasEntityComboTargetAccessor;
 import com.dragonminez.common.combat.clash.StrikeClash;
@@ -11,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -66,13 +64,6 @@ public abstract class StrikeClashNativeCompatMixin {
         StrikeClashManager.beginNativeClash(first, second);
     }
 
-    @Inject(method = "start", at = @At("HEAD"))
-    private static void dmzrevamp$suspendStrikeYLock(ServerLevel level, LivingEntity first,
-                                                      LivingEntity second, CallbackInfo ci) {
-        if (first instanceof ServerPlayer player) FlyingStrikeYLock.suspendForClash(player);
-        if (second instanceof ServerPlayer player) FlyingStrikeYLock.suspendForClash(player);
-    }
-
     @Inject(method = "tick", at = @At("HEAD"))
     private void dmzrevamp$refreshNativeClashStats(CallbackInfoReturnable<?> cir) {
         StrikeClashManager.refreshNativeClashState(this);
@@ -80,20 +71,7 @@ public abstract class StrikeClashNativeCompatMixin {
 
     @Inject(method = "release", at = @At("HEAD"))
     private void dmzrevamp$clearNativeParticipant(@Coerce Object side, Boolean won, CallbackInfo ci) {
-        Object entity = readSideEntity(side);
-        if (entity instanceof ServerPlayer player) FlyingStrikeYLock.endClash(player);
         StrikeClashManager.endNativeClashSide(side);
-    }
-
-    @Unique
-    private static Object readSideEntity(Object side) {
-        try {
-            java.lang.reflect.Field field = side.getClass().getDeclaredField("entity");
-            field.setAccessible(true);
-            return field.get(side);
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            return null;
-        }
     }
 
     @Inject(method = "power", at = @At("HEAD"), cancellable = true)
