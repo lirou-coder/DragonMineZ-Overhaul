@@ -15,8 +15,8 @@ public class NamekianRevampRacialConfig {
     public List<String> boostedStats = new ArrayList<>(List.of("STR", "SKP", "STM", "DEF", "VIT", "PWR", "ENE"));
     public boolean allowNamekianPlayers = true;
     public boolean allowNamekianNpcs = true;
-    public double effectDecayPerUse = 0.02D;
-    public int maxAssimilationUses = 0;
+    public double effectDecayPerUse = 0.05D;
+    public int maxAssimilationUses = 10;
     public double maxBonusCurrentStatRatio = 1.0D;
 
     public static Map<String, String> createComments() {
@@ -29,8 +29,8 @@ public class NamekianRevampRacialConfig {
         comments.put("boostedStats", "Stats boosted by assimilation. Overhaul defaults to every base stat: STR, SKP, STM, DEF, VIT, PWR and ENE.");
         comments.put("allowNamekianPlayers", "Allows assimilation of other Namekian players when all normal power checks pass.");
         comments.put("allowNamekianNpcs", "Allows assimilation of DMZ Namekian NPCs and non-master Piccolo entities.");
-        comments.put("effectDecayPerUse", "Each successful assimilation loses this ratio of its boost per previous assimilation. 0.02 = 2% less per use and determines the usable assimilation count.");
-        comments.put("maxAssimilationUses", "Overrides the amount of usable Assimilations. 0 uses the automatic limit from effectDecayPerUse.");
+        comments.put("effectDecayPerUse", "Each successful assimilation loses this ratio of its boost per previous assimilation. 0.05 = 5% less per use and determines the usable assimilation count.");
+        comments.put("maxAssimilationUses", "Overrides the amount of usable Assimilations. Default: 10. Set 0 to use the automatic limit from effectDecayPerUse.");
         comments.put("maxBonusCurrentStatRatio", "Maximum permanent Assimilation bonus ratio based only on each untransformed base stat, before decay scaling. The bonus is stored in one line and accepts multipliers.");
         return comments;
     }

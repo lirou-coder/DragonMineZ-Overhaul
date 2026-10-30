@@ -131,12 +131,12 @@ public final class DmzRevampRacialConfigs {
                 }
                 if (loaded instanceof NamekianRevampRacialConfig namekianConfig) {
                     // assimilationAmount was the old limiter. Its presence marks
-                    // a legacy generated file whose 0.25 decay must migrate to
-                    // the shared Zenkai/Absorption default of 0.02.
+                    // a legacy generated file whose old decay default should
+                    // migrate to the current 0.05 default.
                     if (source.has("assimilationAmount")
                             && (!source.has("effectDecayPerUse")
                             || Math.abs(source.get("effectDecayPerUse").getAsDouble() - 0.25D) < 0.0000001D)) {
-                        namekianConfig.effectDecayPerUse = 0.02D;
+                        namekianConfig.effectDecayPerUse = 0.05D;
                     }
                     namekianConfig._comments = NamekianRevampRacialConfig.createComments();
                 }

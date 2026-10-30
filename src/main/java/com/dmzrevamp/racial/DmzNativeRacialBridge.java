@@ -1,7 +1,6 @@
 package com.dmzrevamp.racial;
 
 import com.dmzrevamp.config.racial.DmzRevampRacialConfigs;
-import com.dmzrevamp.racial.impl.SaiyanRpgZenkaiEvents;
 import com.dragonminez.common.racial.LethalContext;
 import com.dragonminez.common.racial.RacialAbility;
 import com.dragonminez.common.racial.RacialContext;
@@ -48,17 +47,9 @@ public final class DmzNativeRacialBridge {
 
         @Override
         public double maxReleaseMultiplier(StatsData data) {
-            int maximum = SaiyanRpgZenkaiEvents.getEffectiveUseLimit();
-            if (maximum <= 0 || data == null || data.getPlayer() == null) return 1D;
-            int uses = Math.max(0, data.getPlayer().getPersistentData()
-                    .getInt(SaiyanRpgZenkaiEvents.ZENKAI_USES_TAG));
-            double progress = Math.min(1D, uses / (double) maximum);
-            double configured = DmzRevampRacialConfigs.saiyanRpg().maxZenkaiReleaseBonus;
-            double releasePoints = Math.max(0D, Double.isFinite(configured) ? configured : 0D) * 100D * progress;
-            int potentialUnlock = data.getSkills().hasSkill("potentialunlock")
-                    ? data.getSkills().getSkillLevel("potentialunlock") : 0;
-            double baseRelease = 50D + potentialUnlock * 5D;
-            return 1D + releasePoints / Math.max(1D, baseRelease);
+            if (data == null || data.getRacialData() == null) return 1D;
+            double releaseBonus = data.getRacialData().getZenkaiReleaseBonus();
+            return 1D + (Double.isFinite(releaseBonus) ? Math.max(0D, releaseBonus) : 0D);
         }
     }
 

@@ -84,6 +84,9 @@ public final class SaiyanRpgZenkaiEvents {
                 clearTracking(player);
                 return;
             }
+            if (syncReleaseProgress(player, data)) {
+                NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
+            }
             isZenkaiOnCooldown(player, data); // Rebuild DMZ's ticking cooldown from the persisted timestamp when needed.
             evaluateFinalDamage(player, data);
 
@@ -168,7 +171,7 @@ public final class SaiyanRpgZenkaiEvents {
             return;
         }
 
-        int previousUses = player.getPersistentData().getInt(ZENKAI_USES_TAG);
+        int previousUses = getUses(data);
         int useLimit = getEffectiveUseLimit();
         if (useLimit > 0 && previousUses >= useLimit) {
             clearTracking(player);
@@ -185,7 +188,6 @@ public final class SaiyanRpgZenkaiEvents {
             totalRatio *= DmzRevampRacialConfigs.bioAndroid().effectMultiplier;
         }
 
-        boolean changedStats = false;
         for (String statName : DmzRevampRacialConfigs.saiyanRpg().boostedStats) {
             String normalizedStat = statName.toUpperCase(Locale.ROOT);
             int rawStatValue = PermanentRacialBonusHelper.getBaseStatValueForRacialBonusCap(data, normalizedStat);
@@ -194,21 +196,17 @@ public final class SaiyanRpgZenkaiEvents {
                 continue;
             }
             if ("RES".equals(normalizedStat)) {
-                changedStats |= addZenkaiBonus(data, "DEF", increase);
-                changedStats |= addZenkaiBonus(data, "STM", increase);
+                addZenkaiBonus(data, "DEF", increase);
+                addZenkaiBonus(data, "STM", increase);
                 data.getBonusStats().removeBonus("RES", ZENKAI_BONUS_KEY);
             } else {
-                changedStats |= addZenkaiBonus(data, normalizedStat, increase);
+                addZenkaiBonus(data, normalizedStat, increase);
             }
         }
 
-        if (!changedStats) {
-            clearTracking(player);
-            return;
-        }
-
-        NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
         player.getPersistentData().putInt(ZENKAI_USES_TAG, previousUses + 1);
+        syncReleaseProgress(player, data);
+        NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
         PersistentRacialCooldown.markUsed(player, data, SaiyanRpgZenkaiRacialSkill.COOLDOWN_KEY,
                 LAST_ZENKAI_USE_TAG, getCooldownSeconds(data));
         player.addEffect(DmzRevampEffectHelper.create(MainEffects.SAIYAN_PASSIVE.get(),
@@ -226,20 +224,24 @@ public final class SaiyanRpgZenkaiEvents {
     }
 
     public static void resetZenkai(ServerPlayer player, StatsData data) {
-        boolean changed = false;
+        int previousMaximum = data.getMaxPowerRelease();
         for (String stat : new String[]{"STR", "SKP", "RES", "DEF", "STM", "VIT", "PWR", "ENE"}) {
             if (getExistingZenkaiBonus(data, stat) <= 0D) {
                 continue;
             }
             data.getBonusStats().removeBonus(stat, ZENKAI_BONUS_KEY);
-            changed = true;
         }
         player.getPersistentData().putInt(ZENKAI_USES_TAG, 0);
+        data.getRacialData().setZenkaiPermanentUses(0);
+        data.getRacialData().setZenkaiReleaseBonus(0D);
+        int newMaximum = data.getMaxPowerRelease();
+        int releaseLimit = data.getResources().getReleaseLimit();
+        if (releaseLimit > 0 && (releaseLimit > newMaximum || releaseLimit >= previousMaximum)) {
+            data.getResources().setReleaseLimit(0);
+        }
         clearTracking(player);
         PersistentRacialCooldown.clear(player, data, SaiyanRpgZenkaiRacialSkill.COOLDOWN_KEY, LAST_ZENKAI_USE_TAG);
-        if (changed) {
-            NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
-        }
+        NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
     }
 
     private static boolean addZenkaiBonus(StatsData data, String stat, int increase) {
@@ -321,9 +323,55 @@ public final class SaiyanRpgZenkaiEvents {
         return configured > 0 ? configured : automatic;
     }
 
+    /**
+     * Returns the release multiplier contribution for the number of completed
+     * Zenkais. RacialData is synchronized by DMZ, unlike the entity's private
+     * persistent NBT, so both the server and radial UI calculate the same cap.
+     */
+    public static double getReleaseBonusMultiplier(StatsData data, int uses) {
+        int maximum = getEffectiveUseLimit();
+        if (maximum <= 0) return 0D;
+        double progress = Math.min(1D, Math.max(0, uses) / (double) maximum);
+        double configured = DmzRevampRacialConfigs.saiyanRpg().maxZenkaiReleaseBonus;
+        double releasePoints = Math.max(0D, Double.isFinite(configured) ? configured : 0D) * 100D * progress;
+        int potentialUnlock = data.getSkills().hasSkill("potentialunlock")
+                ? data.getSkills().getSkillLevel("potentialunlock") : 0;
+        double baseRelease = 50D + potentialUnlock * 5D;
+        return releasePoints / Math.max(1D, baseRelease);
+    }
+
+    /** Migrates the legacy entity-NBT counter into DMZ's synchronized racial data. */
+    private static boolean syncReleaseProgress(ServerPlayer player, StatsData data) {
+        int uses = Math.max(0, Math.max(player.getPersistentData().getInt(ZENKAI_USES_TAG),
+                data.getRacialData().getZenkaiPermanentUses()));
+        int oldMaximum = data.getMaxPowerRelease();
+        int synchronizedUses = Math.max(0, data.getRacialData().getZenkaiPermanentUses());
+        int persistentUses = Math.max(0, player.getPersistentData().getInt(ZENKAI_USES_TAG));
+        double releaseBonus = getReleaseBonusMultiplier(data, uses);
+        double currentReleaseBonus = data.getRacialData().getZenkaiReleaseBonus();
+        boolean releaseBonusChanged = !Double.isFinite(currentReleaseBonus)
+                || Math.abs(currentReleaseBonus - releaseBonus) > 0.0000001D;
+        if (synchronizedUses == uses && persistentUses == uses && !releaseBonusChanged) return false;
+
+        player.getPersistentData().putInt(ZENKAI_USES_TAG, uses);
+        data.getRacialData().setZenkaiPermanentUses(uses);
+        data.getRacialData().setZenkaiReleaseBonus(releaseBonus);
+        int newMaximum = data.getMaxPowerRelease();
+        int releaseLimit = data.getResources().getReleaseLimit();
+        // A limit that was tracking the previous maximum should continue tracking
+        // the new one; deliberate lower limits are left untouched.
+        if (releaseLimit > 0 && (releaseLimit >= oldMaximum || releaseLimit > newMaximum)) {
+            data.getResources().setReleaseLimit(newMaximum);
+        }
+        return true;
+    }
+
     public static int getUses(StatsData data) {
-        return data == null || data.getPlayer() == null ? 0
+        if (data == null) return 0;
+        int racialUses = data.getRacialData() == null ? 0 : data.getRacialData().getZenkaiPermanentUses();
+        int persistentUses = data.getPlayer() == null ? 0
                 : data.getPlayer().getPersistentData().getInt(ZENKAI_USES_TAG);
+        return Math.max(0, Math.max(racialUses, persistentUses));
     }
 
     private static double getFriendlyFistMultiplier(StatsData data) {
